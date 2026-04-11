@@ -2,16 +2,18 @@ package com.example.backend.service;
 
 import com.example.backend.entity.User;
 import com.example.backend.mapper.UserMapper;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class UserService {
 
     private final UserMapper userMapper;
+
+    public UserService(UserMapper userMapper) {
+        this.userMapper = userMapper;
+    }
 
     public List<User> findAll() {
         return userMapper.findAll();
