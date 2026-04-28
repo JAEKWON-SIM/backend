@@ -8,6 +8,7 @@
         <id property="id" column="id"/>
         <result property="username" column="username"/>
         <result property="email" column="email"/>
+        <result property="password" column="password"/>
         <result property="createdAt" column="created_at"/>
     </resultMap>
 
@@ -23,9 +24,15 @@
         WHERE id = #{id}
     </select>
 
+    <select id="findByUsername" parameterType="string" resultMap="UserResultMap">
+        SELECT id, username, email, password, created_at
+        FROM users
+        WHERE username = #{username}
+    </select>
+
     <insert id="insert" parameterType="User" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO users (username, email, created_at)
-        VALUES (#{username}, #{email}, NOW())
+        INSERT INTO users (username, email, password, created_at)
+        VALUES (#{username}, #{email}, #{password}, NOW())
     </insert>
 
     <update id="update" parameterType="User">

@@ -9,6 +9,7 @@ import java.util.List;
 public interface UserMapper {
     List<User> findAll();
     User findById(Long id);
+    User findByUsername(String username);
     int insert(User user);
     int update(User user);
     int deleteById(Long id);
