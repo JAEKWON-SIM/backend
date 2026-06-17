@@ -1,0 +1,80 @@
+{
+  "agents": [
+    {
+      "agent_id": "a6b437d96e37d61ed",
+      "agent_type": "oh-my-claudecode:security-reviewer",
+      "started_at": "2026-06-05T04:57:39.791Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-05T05:01:34.290Z",
+      "duration_ms": 234499
+    },
+    {
+      "agent_id": "a82a798e879dc4bef",
+      "agent_type": "oh-my-claudecode:code-reviewer",
+      "started_at": "2026-06-05T04:57:48.306Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-05T05:00:49.150Z",
+      "duration_ms": 180844
+    },
+    {
+      "agent_id": "a93ef39112e6a3946",
+      "agent_type": "general-purpose",
+      "started_at": "2026-06-05T06:03:10.418Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-05T06:05:19.663Z",
+      "duration_ms": 129245
+    },
+    {
+      "agent_id": "a11d185605a3d23cf",
+      "agent_type": "general-purpose",
+      "started_at": "2026-06-05T06:03:26.968Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-05T06:07:07.976Z",
+      "duration_ms": 221008
+    },
+    {
+      "agent_id": "afe1b5a6c88f08031",
+      "agent_type": "general-purpose",
+      "started_at": "2026-06-05T06:03:41.452Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-05T06:07:33.997Z",
+      "duration_ms": 232545
+    },
+    {
+      "agent_id": "afb294a5e0a3e524a",
+      "agent_type": "general-purpose",
+      "started_at": "2026-06-05T06:03:53.229Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-05T06:10:45.036Z",
+      "duration_ms": 411807
+    },
+    {
+      "agent_id": "a057c9a3d827c8cde",
+      "agent_type": "claude",
+      "started_at": "2026-06-05T06:05:32.415Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-05T06:10:24.599Z",
+      "duration_ms": 292184
+    },
+    {
+      "agent_id": "a1c7f36104ef51be2",
+      "agent_type": "general-purpose",
+      "started_at": "2026-06-05T06:14:25.033Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-05T06:15:33.083Z",
+      "duration_ms": 68050
+    }
+  ],
+  "total_spawned": 8,
+  "total_completed": 75,
+  "total_failed": 0,
+  "last_updated": "2026-06-05T06:15:33.200Z"
+}

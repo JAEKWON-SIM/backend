@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "entries": {
+    "79a93d4a2f8f50b95f852280616242fee1855dc99a3c75211917f55e72e95fae": {
+      "last_emitted_at_ms": 1780640245127,
+      "message": "Use parallel execution for independent tasks. Use run_in_background for long operations (npm install, builds, tests)."
+    },
+    "445ed27a3872b681d98190bae61ccb84954e1bc4e140df5370be958dee776b3a": {
+      "last_emitted_at_ms": 1780640169937,
+      "message": "Verify changes work after editing. Test functionality before marking complete."
+    },
+    "459c54e5f35d6a58dcd90d2aecc21fa6d1f35d241bc5b134c506f87dc7b6d67b": {
+      "last_emitted_at_ms": 1780640073435,
+      "message": "Combine searches in parallel when investigating multiple patterns."
+    },
+    "06b9358bd7d29d31af30885fb133693b317605531993093a8baa80283c7f4908": {
+      "last_emitted_at_ms": 1780640063133,
+      "message": "Spawning agent: unknown (inherit) | Task: Verify authorization bypass in approve endpoint"
+    },
+    "466399dafa2d20f60587180bad0a07358eb7f2bce724df0ff682f038ad33f5ad": {
+      "last_emitted_at_ms": 1780640014736,
+      "message": "Read multiple files in parallel when possible for faster analysis."
+    },
+    "81cca957d58163308eeee0e305dc79f099c5f157417503fc7afff4333498eb85": {
+      "last_emitted_at_ms": 1780639530301,
+      "message": "Spawning agent: claude (inherit) | Task: Get Angle A findings"
+    },
+    "fd670f447497e6ba8791f902cef34abd84589baf005338f3dcbb1aaafc8e768b": {
+      "last_emitted_at_ms": 1780639446002,
+      "message": "Spawning agent: unknown (inherit) [BACKGROUND] | Task: Angle F — Efficiency / Angle G — Altitude"
+    },
+    "3f03355d1852e0476df43043097bcc80c55c0ca7e2d3656801833808cc5d0c48": {
+      "last_emitted_at_ms": 1780639429655,
+      "message": "Spawning agent: unknown (inherit) [BACKGROUND] | Task: Angle D — Reuse / Angle E — Simplification"
+    },
+    "e6990ea68dbada6611e104c89473c4a7ecebd211ecc9233a5658b157a69477e6": {
+      "last_emitted_at_ms": 1780639418155,
+      "message": "Spawning agent: unknown (inherit) [BACKGROUND] | Task: Angle C — cross-file tracer"
+    },
+    "92355e83d712fb25b9e701d0e9bb620cf337d85d040eb714dbd33814352403ba": {
+      "last_emitted_at_ms": 1780639404697,
+      "message": "Spawning agent: unknown (inherit) [BACKGROUND] | Task: Angle B — removed-behavior auditor"
+    },
+    "1b3b8d1759979031ac06acd0fd42f8741af6c8971b6c1d1d900ce28203e7b485": {
+      "last_emitted_at_ms": 1780639388345,
+      "message": "Spawning agent: unknown (inherit) [BACKGROUND] | Task: Angle A — line-by-line diff scan"
+    }
+  },
+  "updated_at": "2026-06-05T06:17:25.127Z"
+}

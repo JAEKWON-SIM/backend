@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.backend.mapper.BoardMapper">
+
+    <sql id="boardWhere">
+        WHERE TB.BRDDELETEFLAG = 'N' AND TBG.BGDELETEFLAG = 'N'
+        <if test="bgno != null">AND TB.BGNO = #{bgno}</if>
+        <if test="keyword != null and keyword != ''">
+            AND (TB.BRDTITLE LIKE '%' || #{keyword} || '%' OR TB.BRDMEMO LIKE '%' || #{keyword} || '%')
+        </if>
+    </sql>
+
+    <select id="findAll" resultType="Board">
+        SELECT TB.BRDNO, TB.BGNO, BRDTITLE, TO_CHAR(BRDDATE,'YYYY-MM-DD') BRDDATE, BRDLIKE, BRDNOTICE,
+               TB.USERNO, CU.USERNM BRDWRITER, TBG.BGNAME,
+               (SELECT COUNT(*) FROM TBL_BOARDREAD  WHERE BRDNO = TB.BRDNO) BRDHIT,
+               (SELECT COUNT(*) FROM TBL_BOARDFILE  WHERE BRDNO = TB.BRDNO) FILECNT,
+               (SELECT COUNT(*) FROM TBL_BOARDREPLY WHERE BRDNO = TB.BRDNO AND REDELETEFLAG = 'N') REPLYCNT
+          FROM TBL_BOARD TB
+         INNER JOIN COM_USER CU ON TB.USERNO = CU.USERNO
+         INNER JOIN TBL_BOARDGROUP TBG ON TBG.BGNO = TB.BGNO
+        <include refid="boardWhere"/>
+         ORDER BY TB.BRDNO DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*)
+          FROM TBL_BOARD TB
+         INNER JOIN TBL_BOARDGROUP TBG ON TBG.BGNO = TB.BGNO
+        <include refid="boardWhere"/>
+    </select>
+
+    <select id="findNotices" resultType="Board">
+        SELECT TB.BRDNO, TB.BGNO, BRDTITLE, TO_CHAR(BRDDATE,'YYYY-MM-DD') BRDDATE, BRDLIKE, BRDNOTICE,
+               TB.USERNO, CU.USERNM BRDWRITER, TBG.BGNAME,
+               (SELECT COUNT(*) FROM TBL_BOARDREAD  WHERE BRDNO = TB.BRDNO) BRDHIT,
+               (SELECT COUNT(*) FROM TBL_BOARDFILE  WHERE BRDNO = TB.BRDNO) FILECNT,
+               (SELECT COUNT(*) FROM TBL_BOARDREPLY WHERE BRDNO = TB.BRDNO AND REDELETEFLAG = 'N') REPLYCNT
+          FROM TBL_BOARD TB
+         INNER JOIN COM_USER CU ON TB.USERNO = CU.USERNO
+         INNER JOIN TBL_BOARDGROUP TBG ON TBG.BGNO = TB.BGNO
+         WHERE TB.BRDDELETEFLAG = 'N' AND BRDNOTICE = 'Y'
+           <if test="bgno != null">AND TB.BGNO = #{bgno}</if>
+         ORDER BY TB.BRDNO DESC
+         LIMIT 3
+    </select>
+
+    <select id="findByBrdno" resultType="Board">
+        SELECT TB.BRDNO, TB.BGNO, BRDTITLE, TO_CHAR(BRDDATE,'YYYY-MM-DD') BRDDATE, BRDLIKE, BRDNOTICE,
+               TB.USERNO, CU.USERNM BRDWRITER,
+               (SELECT COUNT(*) FROM TBL_BOARDREAD WHERE BRDNO = TB.BRDNO) BRDHIT,
+               (SELECT 1 FROM TBL_BOARDLIKE WHERE BRDNO = TB.BRDNO AND USERNO = #{userno} LIMIT 1) BRDLIKECHK,
+               BRDMEMO
+          FROM TBL_BOARD TB
+         INNER JOIN COM_USER CU ON TB.USERNO = CU.USERNO
+         WHERE TB.BRDDELETEFLAG = 'N' AND TB.BRDNO = #{brdno}
+    </select>
+
+    <select id="checkAuth" resultType="string">
+        SELECT CAST(BRDNO AS VARCHAR)
+          FROM TBL_BOARD
+         WHERE BRDDELETEFLAG = 'N' AND BRDNO = #{brdno} AND USERNO = #{userno}
+    </select>
+
+    <insert id="insert" parameterType="Board" useGeneratedKeys="true" keyProperty="brdno">
+        INSERT INTO TBL_BOARD(BGNO, BRDTITLE, USERNO, BRDMEMO, BRDNOTICE, BRDDATE, BRDDELETEFLAG, LASTDATE, LASTUSERNO)
+        VALUES (#{bgno}, #{brdtitle}, #{userno}, #{brdmemo}, #{brdnotice}, NOW(), 'N', NOW(), #{userno})
+    </insert>
+
+    <update id="update" parameterType="Board">
+        UPDATE TBL_BOARD
+           SET BRDTITLE   = #{brdtitle},
+               BRDMEMO    = #{brdmemo},
+               BRDNOTICE  = #{brdnotice},
+               LASTDATE   = NOW(),
+               LASTUSERNO = #{userno}
+         WHERE BRDDELETEFLAG = 'N' AND BRDNO = #{brdno}
+    </update>
+
+    <update id="delete">
+        UPDATE TBL_BOARD
+           SET BRDDELETEFLAG = 'Y', LASTDATE = NOW(), LASTUSERNO = #{userno}
+         WHERE BRDNO = #{brdno}
+    </update>
+
+    <insert id="upsertRead">
+        INSERT INTO TBL_BOARDREAD(BRDNO, USERNO, READDATE)
+             VALUES (#{brdno}, #{userno}, NOW())
+        ON CONFLICT (BRDNO, USERNO) DO UPDATE SET READDATE = NOW()
+    </insert>
+
+    <select id="checkLike" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM TBL_BOARDLIKE WHERE BRDNO = #{brdno} AND USERNO = #{userno}
+    </select>
+
+    <insert id="insertLike">
+        INSERT INTO TBL_BOARDLIKE(BRDNO, USERNO, BLDATE)
+             VALUES (#{brdno}, #{userno}, NOW())
+    </insert>
+
+    <update id="incrementLike" parameterType="int">
+        UPDATE TBL_BOARD SET BRDLIKE = BRDLIKE + 1 WHERE BRDNO = #{brdno}
+    </update>
+
+    <!-- Files -->
+    <select id="findFiles" parameterType="int" resultType="BoardFile">
+        SELECT FILENO, BRDNO, FILENAME, REALNAME, FILESIZE
+          FROM TBL_BOARDFILE
+         WHERE BRDNO = #{brdno}
+         ORDER BY FILENO DESC
+    </select>
+
+    <insert id="insertFile" parameterType="BoardFile" useGeneratedKeys="true" keyProperty="fileno">
+        INSERT INTO TBL_BOARDFILE(BRDNO, FILENAME, REALNAME, FILESIZE)
+        VALUES (#{brdno}, #{filename}, #{realname}, #{filesize})
+    </insert>
+
+    <delete id="deleteFiles">
+        DELETE FROM TBL_BOARDFILE
+         WHERE BRDNO = #{brdno}
+           AND FILENO IN
+           <foreach item="id" collection="filenos" open="(" separator="," close=")">
+               #{id}
+           </foreach>
+    </delete>
+
+    <!-- Replies -->
+    <select id="findReplies" parameterType="int" resultType="BoardReply">
+        SELECT TBR.BRDNO, TBR.RENO, CU.USERNM REWRITER, TBR.REDELETEFLAG, TBR.REMEMO,
+               TO_CHAR(TBR.REDATE,'YYYY-MM-DD HH24:MI') REDATE,
+               TBR.REPARENT, TBR.REDEPTH, TBR.REORDER, TBR.USERNO, CU.PHOTO
+          FROM TBL_BOARDREPLY TBR
+         INNER JOIN COM_USER CU ON TBR.USERNO = CU.USERNO
+         WHERE TBR.BRDNO = #{brdno} AND TBR.REDELETEFLAG = 'N'
+         ORDER BY TBR.REORDER
+    </select>
+
+    <select id="findReplyByReno" parameterType="int" resultType="BoardReply">
+        SELECT TBR.BRDNO, TBR.RENO, CU.USERNM REWRITER, TBR.REDELETEFLAG, TBR.REMEMO,
+               TO_CHAR(TBR.REDATE,'YYYY-MM-DD HH24:MI') REDATE,
+               TBR.REPARENT, TBR.REDEPTH, TBR.REORDER, TBR.USERNO
+          FROM TBL_BOARDREPLY TBR
+         INNER JOIN COM_USER CU ON TBR.USERNO = CU.USERNO
+         WHERE TBR.REDELETEFLAG = 'N' AND TBR.RENO = #{reno}
+    </select>
+
+    <select id="checkReplyAuth" resultType="string">
+        SELECT CAST(RENO AS VARCHAR)
+          FROM TBL_BOARDREPLY
+         WHERE REDELETEFLAG = 'N' AND RENO = #{reno} AND USERNO = #{userno}
+    </select>
+
+    <insert id="insertReply" parameterType="BoardReply">
+        <!-- INSERT 전에 시퀀스에서 RENO 값을 미리 가져온다 (null 방지) -->
+        <!-- IDENTITY 컬럼이면 pg_get_serial_sequence가 시퀀스명을 반환하고, -->
+        <!-- 아니면 schema.sql에서 생성한 tbl_boardreply_reno_seq를 사용한다 -->
+        <selectKey keyProperty="reno" resultType="int" order="BEFORE">
+            SELECT NEXTVAL(COALESCE(
+                pg_get_serial_sequence('tbl_boardreply', 'reno'),
+                'tbl_boardreply_reno_seq'
+            ))
+        </selectKey>
+        INSERT INTO TBL_BOARDREPLY(RENO, BRDNO, USERNO, REDELETEFLAG, REMEMO, REDATE, LASTDATE, LASTUSERNO, REORDER, REPARENT, REDEPTH)
+        VALUES (#{reno}, #{brdno}, #{userno}, 'N', #{rememo}, NOW(), NOW(), #{userno}, #{reorder}, #{reparent}, #{redepth})
+    </insert>
+
+    <update id="updateReplyParent">
+        <!-- 최상위 댓글의 REPARENT를 자기 자신(RENO)으로 업데이트한다 -->
+        UPDATE TBL_BOARDREPLY SET REPARENT = #{reno} WHERE RENO = #{reno}
+    </update>
+
+    <update id="updateReply" parameterType="BoardReply">
+        UPDATE TBL_BOARDREPLY
+           SET REMEMO     = #{rememo},
+               LASTDATE   = NOW(),
+               LASTUSERNO = #{userno}
+         WHERE RENO = #{reno}
+    </update>
+
+    <update id="deleteReply" parameterType="int">
+        UPDATE TBL_BOARDREPLY
+           SET REDELETEFLAG = 'Y', LASTDATE = NOW()
+         WHERE RENO = #{reno}
+    </update>
+
+</mapper>

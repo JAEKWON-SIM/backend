@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.backend.mapper.G2bMapper">
+
+    <select id="countByBidntceno" resultType="int">
+        SELECT COUNT(*)
+          FROM TBL_G2B
+         WHERE BIDNTCENO = #{bidntceno}
+    </select>
+
+    <insert id="insert" parameterType="com.example.backend.entity.G2b">
+        INSERT INTO TBL_G2B (BIDNTCENO, BIDNTCENM, INSERTDATE)
+        VALUES (#{bidntceno}, #{bidntcenm}, #{insertdate})
+    </insert>
+
+</mapper>
