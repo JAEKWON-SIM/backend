@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.backend.mapper.ScheduleMapper">
+
+    <select id="findAll" resultType="Schedule">
+        SELECT SS.SSNO, SSTITLE, SSTYPE, SSSTARTDATE, SSSTARTHOUR, SSSTARTMINUTE,
+               SSENDDATE, SSENDHOUR, SSENDMINUTE, SSREPEATTYPE, SSREPEATOPTION,
+               SSREPEATEND, SSCONTENTS, SSISOPEN, SS.USERNO, CU.USERNM
+          FROM SCH_SCHEDULE SS
+         INNER JOIN COM_USER CU ON SS.USERNO = CU.USERNO
+         WHERE SS.DELETEFLAG = 'N' AND (SS.SSISOPEN = 'Y' OR SS.USERNO = #{userno})
+         ORDER BY SS.SSNO DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*)
+          FROM SCH_SCHEDULE SS
+         WHERE SS.DELETEFLAG = 'N' AND (SS.SSISOPEN = 'Y' OR SS.USERNO = #{userno})
+    </select>
+
+    <select id="findBySsno" resultType="Schedule">
+        SELECT SS.SSNO, SSTITLE, SSTYPE, SSSTARTDATE, SSSTARTHOUR, SSSTARTMINUTE,
+               SSENDDATE, SSENDHOUR, SSENDMINUTE, SSREPEATTYPE, SSREPEATOPTION,
+               SSREPEATEND, SSCONTENTS, SSISOPEN, SS.USERNO, CU.USERNM
+          FROM SCH_SCHEDULE SS
+         INNER JOIN COM_USER CU ON SS.USERNO = CU.USERNO
+         WHERE SS.DELETEFLAG = 'N' AND SS.SSNO = #{ssno}
+    </select>
+
+    <insert id="insert" parameterType="Schedule" useGeneratedKeys="true" keyProperty="ssno">
+        INSERT INTO SCH_SCHEDULE(SSTITLE, SSTYPE, SSSTARTDATE, SSSTARTHOUR, SSSTARTMINUTE,
+                   SSENDDATE, SSENDHOUR, SSENDMINUTE, SSREPEATTYPE, SSREPEATOPTION,
+                   SSREPEATEND, SSCONTENTS, SSISOPEN, USERNO, UPDATEDATE, INSERTDATE, DELETEFLAG)
+        VALUES (#{sstitle}, #{sstype}, #{ssstartdate}, #{ssstarthour}, #{ssstartminute},
+                #{ssenddate}, #{ssendhour}, #{ssendminute}, #{ssrepeattype}, #{ssrepeatoption},
+                #{ssrepeatend}, #{sscontents}, #{ssisopen}, #{userno}, NOW(), NOW(), 'N')
+    </insert>
+
+    <update id="update" parameterType="Schedule">
+        UPDATE SCH_SCHEDULE
+           SET SSTITLE       = #{sstitle},
+               SSTYPE        = #{sstype},
+               SSSTARTDATE   = #{ssstartdate},
+               SSSTARTHOUR   = #{ssstarthour},
+               SSSTARTMINUTE = #{ssstartminute},
+               SSENDDATE     = #{ssenddate},
+               SSENDHOUR     = #{ssendhour},
+               SSENDMINUTE   = #{ssendminute},
+               SSREPEATTYPE  = #{ssrepeattype},
+               SSREPEATOPTION= #{ssrepeatoption},
+               SSREPEATEND   = #{ssrepeatend},
+               SSCONTENTS    = #{sscontents},
+               SSISOPEN      = #{ssisopen},
+               UPDATEDATE    = NOW()
+         WHERE SSNO = #{ssno}
+    </update>
+
+    <update id="delete" parameterType="int">
+        UPDATE SCH_SCHEDULE SET DELETEFLAG = 'Y' WHERE SSNO = #{ssno}
+    </update>
+
+    <select id="findDetails" resultType="ScheduleDetail">
+        SELECT SD.SSNO, SD.SDSEQ, SD.SDDATE, SD.SDHOUR, SD.SDMINUTE,
+               SS.SSTITLE, SS.USERNO, NULL FONTCOLOR
+          FROM SCH_DETAIL SD
+         INNER JOIN SCH_SCHEDULE SS ON SS.SSNO = SD.SSNO
+         WHERE SD.SSNO = #{ssno}
+           <if test="year != 0 and month != 0">
+               AND EXTRACT(YEAR FROM SD.SDDATE) = #{year}
+               AND EXTRACT(MONTH FROM SD.SDDATE) = #{month}
+           </if>
+         ORDER BY SD.SDDATE, SD.SDHOUR, SD.SDMINUTE
+    </select>
+
+    <insert id="insertDetail" parameterType="ScheduleDetail">
+        INSERT INTO SCH_DETAIL(SSNO, SDSEQ, SDDATE, SDHOUR, SDMINUTE)
+        VALUES (#{ssno}, #{sdseq}, CAST(#{sddate} AS DATE), #{sdhour}, #{sdminute})
+    </insert>
+
+    <delete id="deleteDetails" parameterType="int">
+        DELETE FROM SCH_DETAIL WHERE SSNO = #{ssno}
+    </delete>
+
+</mapper>

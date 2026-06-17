@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.backend.mapper.DeptMapper">
+
+    <select id="findAll" resultType="ComDept">
+        SELECT DEPTNO, DEPTNM, PARENTNO, DELETEFLAG
+          FROM COM_DEPT
+         WHERE DELETEFLAG = 'N'
+         ORDER BY DEPTNO
+    </select>
+
+    <select id="findByDeptno" parameterType="int" resultType="ComDept">
+        SELECT DEPTNO, DEPTNM, PARENTNO, DELETEFLAG
+          FROM COM_DEPT
+         WHERE DELETEFLAG = 'N' AND DEPTNO = #{deptno}
+    </select>
+
+    <insert id="insert" parameterType="ComDept" useGeneratedKeys="true" keyProperty="deptno">
+        INSERT INTO COM_DEPT(DEPTNM, PARENTNO, DELETEFLAG)
+        VALUES (#{deptnm}, #{parentno}, 'N')
+    </insert>
+
+    <update id="update" parameterType="ComDept">
+        UPDATE COM_DEPT SET DEPTNM = #{deptnm} WHERE DEPTNO = #{deptno}
+    </update>
+
+    <update id="delete" parameterType="int">
+        UPDATE COM_DEPT SET DELETEFLAG = 'Y' WHERE DEPTNO = #{deptno}
+    </update>
+
+</mapper>

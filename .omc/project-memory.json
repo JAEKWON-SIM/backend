@@ -1,0 +1,117 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1780639969036,
+  "projectRoot": "D:\\projects\\claude\\backend",
+  "techStack": {
+    "languages": [
+      {
+        "name": "Java",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "pom.xml"
+        ]
+      }
+    ],
+    "frameworks": [],
+    "packageManager": "maven",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "src"
+    ],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 0,
+      "lastAccessed": 1780639968896,
+      "keyFiles": []
+    },
+    "target": {
+      "path": "target",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1780639968898,
+      "keyFiles": []
+    },
+    "uploads": {
+      "path": "uploads",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1780639968899,
+      "keyFiles": []
+    },
+    "src\\test": {
+      "path": "src\\test",
+      "purpose": "Test files",
+      "fileCount": 0,
+      "lastAccessed": 1780639968904,
+      "keyFiles": []
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "src\\main\\java\\com\\example\\backend\\service\\SignService.java",
+      "accessCount": 3,
+      "lastAccessed": 1780640193526,
+      "type": "file"
+    },
+    {
+      "path": "src\\main\\resources\\mapper\\SignMapper.xml",
+      "accessCount": 2,
+      "lastAccessed": 1780640074597,
+      "type": "file"
+    },
+    {
+      "path": "src\\main\\java\\com\\example\\backend\\mapper\\SignMapper.java",
+      "accessCount": 2,
+      "lastAccessed": 1780640172076,
+      "type": "file"
+    },
+    {
+      "path": "src\\main\\java\\com\\example\\backend\\controller\\SignController.java",
+      "accessCount": 2,
+      "lastAccessed": 1780640205976,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 2,
+      "lastAccessed": 1780640343725,
+      "type": "directory"
+    },
+    {
+      "path": "src\\main\\java\\com\\example\\backend\\controller\\AuthController.java",
+      "accessCount": 1,
+      "lastAccessed": 1780640017771,
+      "type": "file"
+    },
+    {
+      "path": "src\\main\\java\\com\\example\\backend\\config\\AuthInterceptor.java",
+      "accessCount": 1,
+      "lastAccessed": 1780640083683,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

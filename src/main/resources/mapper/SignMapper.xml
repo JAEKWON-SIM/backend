@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.backend.mapper.SignMapper">
+
+    <!-- DocType -->
+    <sql id="docTypeWhere">
+        WHERE DELETEFLAG = 'N'
+        <if test="keyword != null and keyword != ''">
+            AND DTTITLE LIKE '%' || #{keyword} || '%'
+        </if>
+    </sql>
+
+    <select id="findDocTypes" resultType="SignDocType">
+        SELECT DTNO, DTTITLE, DTCONTENTS
+          FROM SGN_DOCTYPE
+        <include refid="docTypeWhere"/>
+         ORDER BY DTNO DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countDocTypes" resultType="int">
+        SELECT COUNT(*) FROM SGN_DOCTYPE
+        <include refid="docTypeWhere"/>
+    </select>
+
+    <select id="findDocTypeByDtno" parameterType="int" resultType="SignDocType">
+        SELECT DTNO, DTTITLE, DTCONTENTS
+          FROM SGN_DOCTYPE
+         WHERE DELETEFLAG = 'N' AND DTNO = #{dtno}
+    </select>
+
+    <insert id="insertDocType" parameterType="SignDocType" useGeneratedKeys="true" keyProperty="dtno">
+        INSERT INTO SGN_DOCTYPE(DTTITLE, DTCONTENTS, DELETEFLAG)
+        VALUES (#{dttitle}, #{dtcontents}, 'N')
+    </insert>
+
+    <update id="updateDocType" parameterType="SignDocType">
+        UPDATE SGN_DOCTYPE
+           SET DTTITLE = #{dttitle}, DTCONTENTS = #{dtcontents}
+         WHERE DTNO = #{dtno}
+    </update>
+
+    <update id="deleteDocType" parameterType="int">
+        UPDATE SGN_DOCTYPE SET DELETEFLAG = 'Y' WHERE DTNO = #{dtno}
+    </update>
+
+    <!-- Docs for approver -->
+    <sql id="docWhere">
+        INNER JOIN SGN_SIGN SS ON SS.DOCNO = SD.DOCNO AND SS.USERNO = #{userno} AND SS.SSTYPE != '0'
+        <if test="signed">AND SS.SSRESULT != '0'</if>
+        <if test="!signed">AND SS.SSRESULT = '0' AND SS.SSSTEP = SD.DOCSTEP</if>
+        WHERE SD.DELETEFLAG = 'N'
+        <if test="keyword != null and keyword != ''">
+            AND SD.DOCTITLE LIKE '%' || #{keyword} || '%'
+        </if>
+    </sql>
+
+    <select id="findDocs" resultType="SignDoc">
+        SELECT SD.DOCNO, DOCTITLE, SD.USERNO, CU.USERNM, SD.DOCSTATUS, DOCSTEP, SD.DTNO, SDT.DTTITLE,
+               CD.DEPTNM, TO_CHAR(UPDATEDATE,'YYYY-MM-DD') UPDATEDATE,
+               CC.CODENM DOCSTATUSNM
+          FROM SGN_DOC SD
+         INNER JOIN COM_USER CU ON SD.USERNO = CU.USERNO
+         INNER JOIN COM_DEPT CD ON CD.DEPTNO = CU.DEPTNO
+         INNER JOIN SGN_DOCTYPE SDT ON SDT.DTNO = SD.DTNO
+         INNER JOIN COM_CODE CC ON CC.CODECD = CAST(SD.DOCSTATUS AS VARCHAR) AND CC.CLASSNO = 2
+        <include refid="docWhere"/>
+         ORDER BY SD.DOCNO DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countDocs" resultType="int">
+        SELECT COUNT(*)
+          FROM SGN_DOC SD
+        <include refid="docWhere"/>
+    </select>
+
+    <!-- My docs -->
+    <sql id="myDocWhere">
+        WHERE SD.DELETEFLAG = 'N' AND SD.USERNO = #{userno}
+        <if test="docstatus != null">
+            <if test="docstatus == 2">AND SD.DOCSTATUS IN ('1', '2')</if>
+            <if test="docstatus != 2">AND SD.DOCSTATUS = CAST(#{docstatus} AS VARCHAR)</if>
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND SD.DOCTITLE LIKE '%' || #{keyword} || '%'
+        </if>
+    </sql>
+
+    <select id="findMyDocs" resultType="SignDoc">
+        SELECT SD.DOCNO, DOCTITLE, SD.USERNO, CU.USERNM, SD.DOCSTATUS, DOCSTEP, SD.DTNO, SDT.DTTITLE,
+               CD.DEPTNM, TO_CHAR(UPDATEDATE,'YYYY-MM-DD') UPDATEDATE,
+               CC.CODENM DOCSTATUSNM
+          FROM SGN_DOC SD
+         INNER JOIN COM_USER CU ON SD.USERNO = CU.USERNO
+         INNER JOIN COM_DEPT CD ON CD.DEPTNO = CU.DEPTNO
+         INNER JOIN SGN_DOCTYPE SDT ON SDT.DTNO = SD.DTNO
+         INNER JOIN COM_CODE CC ON CC.CODECD = CAST(SD.DOCSTATUS AS VARCHAR) AND CC.CLASSNO = 2
+        <include refid="myDocWhere"/>
+         ORDER BY SD.DOCNO DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countMyDocs" resultType="int">
+        SELECT COUNT(*)
+          FROM SGN_DOC SD
+        <include refid="myDocWhere"/>
+    </select>
+
+    <select id="findDocByDocno" parameterType="long" resultType="SignDoc">
+        SELECT SD.DOCNO, DOCTITLE, SD.USERNO, CU.USERNM, DOCCONTENTS, DOCSTATUS, DOCSTEP,
+               SD.DTNO, CD.DEPTNM, TO_CHAR(UPDATEDATE,'YYYY-MM-DD') UPDATEDATE, DOCSIGNPATH
+          FROM SGN_DOC SD
+         INNER JOIN COM_USER CU ON SD.USERNO = CU.USERNO
+         INNER JOIN COM_DEPT CD ON CD.DEPTNO = CU.DEPTNO
+         WHERE SD.DELETEFLAG = 'N' AND SD.DOCNO = #{docno}
+    </select>
+
+    <insert id="insertDoc" parameterType="SignDoc" useGeneratedKeys="true" keyProperty="docno">
+        INSERT INTO SGN_DOC(DOCTITLE, USERNO, DOCCONTENTS, DOCSTATUS, DOCSTEP, DTNO, DEPTNM,
+                   DOCSIGNPATH, UPDATEDATE, INSERTDATE, DELETEFLAG)
+        VALUES (#{doctitle}, #{userno}, #{doccontents}, #{docstatus}, 1, #{dtno}, #{deptnm},
+                #{docsignpath}, NOW(), NOW(), 'N')
+    </insert>
+
+    <update id="updateDoc" parameterType="SignDoc">
+        UPDATE SGN_DOC
+           SET DOCTITLE    = #{doctitle},
+               DOCCONTENTS = #{doccontents},
+               DOCSIGNPATH = #{docsignpath},
+               UPDATEDATE  = NOW()
+         WHERE DOCNO = #{docno}
+    </update>
+
+    <update id="deleteDoc" parameterType="long">
+        UPDATE SGN_DOC SET DELETEFLAG = 'Y' WHERE DOCNO = #{docno}
+    </update>
+
+    <!-- Signs -->
+    <select id="findSigns" parameterType="long" resultType="map">
+        SELECT SS.SSNO, SS.DOCNO, SS.SSSTEP,
+               CAST(SS.SSTYPE AS INT) SSTYPE,
+               CAST(SS.SSRESULT AS INT) SSRESULT,
+               SS.USERNO, CU.USERNM, SS.USERPOS, SS.SIGNDATE, SS.SSCOMMENT
+          FROM SGN_SIGN SS
+         INNER JOIN COM_USER CU ON SS.USERNO = CU.USERNO
+         WHERE SS.DOCNO = #{docno}
+         ORDER BY SS.SSSTEP
+    </select>
+
+    <select id="findLastSigns" resultType="map">
+        SELECT SS.SSNO, SS.DOCNO, SS.SSSTEP, CAST(SS.SSTYPE AS INT) SSTYPE, 0 SSRESULT,
+               SS.USERNO, CU.USERNM, CD.CODENM USERPOS
+          FROM SGN_SIGN SS
+         INNER JOIN COM_USER CU ON SS.USERNO = CU.USERNO
+         INNER JOIN COM_CODE CD ON CD.CLASSNO = 3 AND CD.CODECD = CU.USERPOS
+         WHERE SS.DOCNO = (
+               SELECT DOCNO FROM SGN_DOC
+                WHERE USERNO = #{userno} AND DTNO = #{dtno}
+                ORDER BY DOCNO DESC LIMIT 1)
+         ORDER BY SS.SSSTEP
+    </select>
+
+    <delete id="deleteSigns" parameterType="long">
+        DELETE FROM SGN_SIGN WHERE DOCNO = #{docno}
+    </delete>
+
+    <insert id="insertSign" parameterType="map">
+        INSERT INTO SGN_SIGN(DOCNO, SSSTEP, SSTYPE, SSRESULT, RECEIVEDATE, USERNO, USERPOS)
+        VALUES (#{docno}, #{ssstep}, #{sstype}, #{ssresult}, NOW(), #{userno}, #{userpos})
+    </insert>
+
+    <update id="updateSign">
+        UPDATE SGN_SIGN SS
+           SET SSRESULT  = #{ssresult},
+               SIGNDATE  = NOW(),
+               SSCOMMENT = #{sscomment}
+          FROM SGN_DOC SD
+         WHERE SS.DOCNO = SD.DOCNO AND SD.DOCSTEP = SS.SSSTEP
+           AND SS.DOCNO = #{docno}
+           AND SS.USERNO = #{userno}
+    </update>
+
+    <!-- 해당 문서에 아직 결재하지 않은 다음 단계(SSRESULT=0)가 존재하는지 확인한다 -->
+    <select id="existsPendingStep" parameterType="long" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+              FROM SGN_SIGN
+             WHERE DOCNO = #{docno} AND SSRESULT = '0'
+        )
+    </select>
+
+    <update id="updateDocStatus">
+        UPDATE SGN_DOC
+           SET DOCSTATUS = #{docstatus}
+               <if test="advance">, DOCSTEP = DOCSTEP + 1</if>
+         WHERE DOCNO = #{docno}
+    </update>
+
+    <update id="cancelDoc" parameterType="long">
+        UPDATE SGN_DOC SET DOCSTATUS = '0' WHERE DOCNO = #{docno}
+    </update>
+
+</mapper>

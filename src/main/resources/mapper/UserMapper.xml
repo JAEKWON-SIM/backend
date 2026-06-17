@@ -4,40 +4,111 @@
 
 <mapper namespace="com.example.backend.mapper.UserMapper">
 
-    <resultMap id="UserResultMap" type="User">
-        <id property="id" column="id"/>
-        <result property="username" column="username"/>
-        <result property="email" column="email"/>
-        <result property="createdAt" column="created_at"/>
-    </resultMap>
-
-    <select id="findAll" resultMap="UserResultMap">
-        SELECT id, username, email, created_at
-        FROM users
-        ORDER BY id DESC
+    <select id="findByUserid" parameterType="string" resultType="ComUser">
+        SELECT CU.USERNO, USERID, USERNM, USERPW, EMAIL, USERROLE, USERPOS, PHOTO,
+               CU.DEPTNO, CD.DEPTNM, CU.DELETEFLAG
+          FROM COM_USER CU
+          LEFT JOIN COM_DEPT CD ON CD.DEPTNO = CU.DEPTNO
+         WHERE CU.DELETEFLAG = 'N' AND USERID = #{userid}
     </select>
 
-    <select id="findById" parameterType="long" resultMap="UserResultMap">
-        SELECT id, username, email, created_at
-        FROM users
-        WHERE id = #{id}
+    <select id="findByUserno" parameterType="int" resultType="ComUser">
+        SELECT CU.USERNO, USERID, USERNM, USERPW, EMAIL, USERROLE, USERPOS, PHOTO,
+               CU.DEPTNO, CD.DEPTNM, CU.DELETEFLAG
+          FROM COM_USER CU
+          LEFT JOIN COM_DEPT CD ON CD.DEPTNO = CU.DEPTNO
+         WHERE CU.DELETEFLAG = 'N' AND CU.USERNO = #{userno}
     </select>
 
-    <insert id="insert" parameterType="User" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO users (username, email, created_at)
-        VALUES (#{username}, #{email}, NOW())
+    <!-- 아이디+이메일 동시 일치 조회 (비밀번호 찾기 본인 확인용) -->
+    <select id="findByUseridAndEmail" resultType="ComUser">
+        SELECT USERNO, USERID, USERNM, EMAIL
+          FROM COM_USER
+         WHERE DELETEFLAG = 'N'
+           AND USERID = #{userid}
+           AND EMAIL  = #{email}
+    </select>
+
+    <select id="findAll" resultType="ComUser">
+        SELECT CU.USERNO, USERID, USERNM, USERPW, USERROLE, USERPOS, PHOTO,
+               CU.DEPTNO, CD.DEPTNM, CU.DELETEFLAG
+          FROM COM_USER CU
+          LEFT JOIN COM_DEPT CD ON CD.DEPTNO = CU.DEPTNO
+         WHERE CU.DELETEFLAG = 'N'
+         ORDER BY CU.USERNO
+    </select>
+
+    <select id="findByDeptno" parameterType="int" resultType="ComUser">
+        SELECT CU.USERNO, USERID, USERNM, USERROLE, USERPOS, PHOTO,
+               CU.DEPTNO, CD.DEPTNM, CU.DELETEFLAG
+          FROM COM_USER CU
+          LEFT JOIN COM_DEPT CD ON CD.DEPTNO = CU.DEPTNO
+         WHERE CU.DELETEFLAG = 'N' AND CU.DEPTNO = #{deptno}
+         ORDER BY CU.USERNO
+    </select>
+
+    <select id="searchUsers" resultType="ComUser">
+        SELECT CU.USERNO, USERID, USERNM, USERROLE, USERPOS, PHOTO,
+               CU.DEPTNO, CD.DEPTNM, CU.DELETEFLAG
+          FROM COM_USER CU
+          LEFT JOIN COM_DEPT CD ON CD.DEPTNO = CU.DEPTNO
+         WHERE CU.DELETEFLAG = 'N'
+           <if test="keyword != null and keyword != ''">
+               AND (CU.USERNM LIKE '%' || #{keyword} || '%' OR CU.USERID LIKE '%' || #{keyword} || '%')
+           </if>
+           <if test="deptno != null">
+               AND CU.DEPTNO = #{deptno}
+           </if>
+         ORDER BY CU.USERNO
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countUsers" resultType="int">
+        SELECT COUNT(*)
+          FROM COM_USER CU
+         WHERE CU.DELETEFLAG = 'N'
+           <if test="keyword != null and keyword != ''">
+               AND (CU.USERNM LIKE '%' || #{keyword} || '%' OR CU.USERID LIKE '%' || #{keyword} || '%')
+           </if>
+           <if test="deptno != null">
+               AND CU.DEPTNO = #{deptno}
+           </if>
+    </select>
+
+    <!--
+        아이디·이메일 중복 여부를 단일 쿼리로 확인한다.
+        각 서브쿼리가 독립적으로 존재 여부를 판정하므로,
+        한쪽만 중복되어도 어느 쪽인지 구별할 수 있다.
+        DB UNIQUE 제약이 최종 보루이며, 이 쿼리는 친절한 에러 메시지를 위한 사전 확인이다.
+    -->
+    <select id="findDuplicateFields" resultType="map">
+        SELECT
+            (SELECT USERID FROM COM_USER WHERE USERID = #{userid} LIMIT 1) AS userid,
+            (SELECT EMAIL  FROM COM_USER WHERE DELETEFLAG = 'N' AND EMAIL = #{email} LIMIT 1) AS email
+    </select>
+
+    <insert id="insert" parameterType="ComUser" useGeneratedKeys="true" keyProperty="userno">
+        INSERT INTO COM_USER(USERID, USERNM, USERPW, EMAIL, USERROLE, USERPOS, PHOTO, DEPTNO, DELETEFLAG)
+        VALUES (#{userid}, #{usernm}, #{userpw}, #{email}, #{userrole}, #{userpos}, #{photo}, #{deptno}, 'N')
     </insert>
 
-    <update id="update" parameterType="User">
-        UPDATE users
-        SET username = #{username},
-            email    = #{email}
-        WHERE id = #{id}
+    <update id="update" parameterType="ComUser">
+        UPDATE COM_USER
+           SET USERNM   = #{usernm},
+               USERROLE = #{userrole},
+               USERPOS  = #{userpos},
+               DEPTNO   = #{deptno}
+               <if test="photo != null and photo != ''">, PHOTO = #{photo}</if>
+               <if test="email != null">, EMAIL = #{email}</if>
+         WHERE USERNO = #{userno}
     </update>
 
-    <delete id="deleteById" parameterType="long">
-        DELETE FROM users
-        WHERE id = #{id}
-    </delete>
+    <update id="updatePassword">
+        UPDATE COM_USER SET USERPW = #{userpw} WHERE USERNO = #{userno}
+    </update>
+
+    <update id="delete" parameterType="int">
+        UPDATE COM_USER SET DELETEFLAG = 'Y' WHERE USERNO = #{userno}
+    </update>
 
 </mapper>

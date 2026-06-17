@@ -1,0 +1,7 @@
+{
+  "tool_name": "mcp__plugin_oh-my-claudecode_t__lsp_diagnostics",
+  "tool_input_preview": "{\"file\":\"D:\\\\projects\\\\claude\\\\backend\\\\src\\\\main\\\\java\\\\com\\\\example\\\\backend\\\\mapper\\\\SignMapper.java\",\"severity\":\"error\"}",
+  "error": "Language server 'jdtls' not found.\nInstall with: Install from https://github.com/eclipse/eclipse.jdt.ls",
+  "timestamp": "2026-06-05T08:12:10.735Z",
+  "retry_count": 3
+}

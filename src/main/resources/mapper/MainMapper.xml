@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.backend.mapper.MainMapper">
+
+    <select id="findRecentNews" resultType="Board">
+        SELECT TB.BRDNO, TB.BGNO, BRDTITLE, TO_CHAR(BRDDATE,'YYYY-MM-DD') BRDDATE,
+               TB.USERNO, CU.USERNM BRDWRITER, TBG.BGNAME,
+               (SELECT COUNT(*) FROM TBL_BOARDREPLY WHERE BRDNO = TB.BRDNO AND REDELETEFLAG = 'N') REPLYCNT
+          FROM TBL_BOARD TB
+         INNER JOIN COM_USER CU ON TB.USERNO = CU.USERNO
+         INNER JOIN TBL_BOARDGROUP TBG ON TBG.BGNO = TB.BGNO
+         WHERE TB.BRDDELETEFLAG = 'N' AND TBG.BGDELETEFLAG = 'N'
+         ORDER BY TB.BRDNO DESC
+         LIMIT 15
+    </select>
+
+    <select id="findNoticesTop5" resultType="Board">
+        SELECT TB.BRDNO, TB.BGNO, BRDTITLE, TO_CHAR(BRDDATE,'YYYY-MM-DD') BRDDATE, BRDNOTICE,
+               TB.USERNO, CU.USERNM BRDWRITER
+          FROM TBL_BOARD TB
+         INNER JOIN COM_USER CU ON TB.USERNO = CU.USERNO
+         WHERE TB.BRDDELETEFLAG = 'N' AND BRDNOTICE = 'Y'
+         ORDER BY TB.BRDNO DESC
+         LIMIT 5
+    </select>
+
+    <select id="findTimeline" resultType="BoardReply">
+        <!-- 게시판 그룹명(BGNAME)과 게시물 제목을 함께 조회해서 "[그룹명] 제목" 형태로 표시하기 위함 -->
+        SELECT TBR.RENO, TB.BRDNO, TB.BRDTITLE, TBG.BGNAME, CU.USERNM REWRITER, CU.PHOTO,
+               TO_CHAR(TBR.REDATE,'YYYY-MM-DD HH24:MI') REDATE
+          FROM TBL_BOARD TB
+         INNER JOIN TBL_BOARDREPLY TBR ON TBR.BRDNO = TB.BRDNO
+         INNER JOIN TBL_BOARDGROUP TBG ON TBG.BGNO = TB.BGNO
+         INNER JOIN COM_USER CU ON TBR.USERNO = CU.USERNO
+         WHERE TB.BRDDELETEFLAG = 'N' AND TBR.REDELETEFLAG = 'N'
+         ORDER BY TBR.REDATE DESC
+         LIMIT 20
+    </select>
+
+</mapper>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.backend.mapper.CodeMapper">
+
+    <sql id="codeWhere">
+        WHERE 1 = 1
+        <if test="keyword != null and keyword != ''">
+            AND (CAST(CLASSNO AS VARCHAR) LIKE '%' || #{keyword} || '%'
+              OR CODECD LIKE '%' || #{keyword} || '%'
+              OR CODENM LIKE '%' || #{keyword} || '%')
+        </if>
+    </sql>
+
+    <select id="findAll" resultType="ComCode">
+        SELECT CLASSNO, CODECD, CODENM
+          FROM COM_CODE
+        <include refid="codeWhere"/>
+         ORDER BY CLASSNO, CODECD
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM COM_CODE
+        <include refid="codeWhere"/>
+    </select>
+
+    <select id="findByClassno" parameterType="int" resultType="ComCode">
+        SELECT CLASSNO, CODECD, CODENM
+          FROM COM_CODE
+         WHERE CLASSNO = #{classno}
+         ORDER BY CODECD
+    </select>
+
+    <select id="findOne" resultType="ComCode">
+        SELECT CLASSNO, CODECD, CODENM
+          FROM COM_CODE
+         WHERE CLASSNO = #{classno} AND CODECD = #{codecd}
+    </select>
+
+    <insert id="insert" parameterType="ComCode">
+        INSERT INTO COM_CODE(CLASSNO, CODECD, CODENM)
+        VALUES (#{classno}, #{codecd}, #{codenm})
+    </insert>
+
+    <update id="update" parameterType="ComCode">
+        UPDATE COM_CODE SET CODENM = #{codenm}
+         WHERE CLASSNO = #{classno} AND CODECD = #{codecd}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM COM_CODE WHERE CLASSNO = #{classno} AND CODECD = #{codecd}
+    </delete>
+
+</mapper>
